@@ -412,7 +412,10 @@ float W(float x) { return texture2D(tex, vec2(clamp(x, 0.0, 1.0), 0.75)).r; }
     }
 
     function setShaders(arr) { return writeProjectVar(VAR_SHADERS, JSON.stringify(arr)); }
-    function findShader(name) { return getShaders().find(s => s.name === name) || null; }
+    function findShader(name) {
+        const target = Cast.toString(name).trim().toLowerCase();
+        return getShaders().find(s => s.name.trim().toLowerCase() === target) || null;
+    }
 
     function addOrUpdateShader(name, src) {
         const arr = getShaders();
@@ -694,7 +697,12 @@ float W(float x) { return texture2D(tex, vec2(clamp(x, 0.0, 1.0), 0.75)).r; }
     }
 
     function hide() {
-        state.visible = false; if (overlay) overlay.style.display = 'none';
+        state.visible = false;
+        if (overlay) overlay.style.display = 'none';
+        if (raf && !previewActive()) {
+            cancelAnimationFrame(raf);
+            raf = 0;
+        }
         syncEditor();
     }
 
@@ -712,7 +720,7 @@ float W(float x) { return texture2D(tex, vec2(clamp(x, 0.0, 1.0), 0.75)).r; }
         }
         const found = findShader(key);
         if (found) {
-            state.mode = 4; state.customShader = key;
+            state.mode = 4; state.customShader = found.name;
             if (main || preview) { const err = applyShaderAll(found.src); if (err) return err; }
             else { state.shaderSrc = found.src; }
             return null;
@@ -900,7 +908,7 @@ void main() {
             else {
                 const found = findShader(v);
                 if (found) {
-                    state.mode = 4; state.customShader = v;
+                    state.mode = 4; state.customShader = found.name;
                     const err = applyShaderAll(found.src);
                     if (err) { els.err.className = 'avz-err'; els.err.textContent = err; }
                 }
@@ -1286,20 +1294,31 @@ void main() {
 
 
     function startShaderByName(name) {
-        const found = findShader(name);
+        const cleanName = Cast.toString(name).trim();
+        const found = findShader(cleanName);
         if (found) {
             state.mode = 4;
-            state.customShader = name;
+            state.customShader = found.name;
             applyShaderAll(found.src);
             saveSettingsToProject();
             syncEditor();
             show();
         } else {
-            console.warn('[Audio Visualizer] Không tìm thấy shader: ' + name);
+            console.warn('[Audio Visualizer] Không tìm thấy shader: ' + cleanName);
             state.mode = 4;
-            state.customShader = '';
+            state.customShader = cleanName;
             applyShaderAll(DEFAULT_FRAG);
+            saveSettingsToProject();
+            syncEditor();
             show();
+        }
+    }
+
+    function hideShaderById(id) {
+        const target = Cast.toString(id).trim().toLowerCase();
+        const current = Cast.toString(state.customShader).trim().toLowerCase();
+        if (!target || current === target) {
+            hide();
         }
     }
 
@@ -1360,6 +1379,8 @@ void main() {
                     '---',
                     { blockType: Scratch.BlockType.LABEL, text: 'Shader' },
                     { opcode: 'startShader', blockType: Scratch.BlockType.COMMAND, text: 'start shader [NAME]', arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'my-shader' } } },
+                    { opcode: 'hideShader', blockType: Scratch.BlockType.COMMAND, text: 'hide shader [NAME]', arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'my-shader' } } },
+                    { opcode: 'hideCurrentShader', blockType: Scratch.BlockType.COMMAND, text: 'hide shader' },
                     { opcode: 'openEditor', blockType: Scratch.BlockType.COMMAND, text: 'open visualizer editor' },
                     { opcode: 'closeEditor', blockType: Scratch.BlockType.COMMAND, text: 'close visualizer editor' },
                     { opcode: 'saveShaderNamed', blockType: Scratch.BlockType.COMMAND, text: 'save current shader as [NAME] into project', arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'my-shader' } } },
@@ -1466,8 +1487,15 @@ void main() {
         }
 
         startShader(args) {
-            const name = Cast.toString(args.NAME);
-            startShaderByName(name);
+            startShaderByName(args.NAME);
+        }
+
+        hideShader(args) {
+            hideShaderById(args.NAME);
+        }
+
+        hideCurrentShader() {
+            hide();
         }
 
         stop() {
@@ -1797,7 +1825,7 @@ void main() {
             const name = Cast.toString(args.NAME);
             const found = findShader(name);
             if (!found) return;
-            state.mode = 4; state.customShader = name;
+            state.mode = 4; state.customShader = found.name;
             applyShaderAll(found.src); syncEditor(); saveSettingsToProject();
         }
         deleteShaderNamed(args) {
