@@ -1,7 +1,7 @@
 // Name: Custom input
 // ID: CustomInput
 // Description: Customize input field block with GUI Editor.
-// By: Katboizz
+// By: Katboizz <https://scratch.mit.edu/users/katboizz/>
 // License: MIT
 
 (function (Scratch) {

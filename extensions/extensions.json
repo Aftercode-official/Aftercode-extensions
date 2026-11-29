@@ -1,5 +1,7 @@
 [
   // This file supports comments
+  "cunken/Geometry-Size",
+  "cunken/prime-number",
   "katboizz/Custom-input",
   "cunken/F-strings",
   "ezx6t/sibuext",
