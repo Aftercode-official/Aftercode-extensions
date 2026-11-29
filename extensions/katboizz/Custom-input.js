@@ -1038,7 +1038,7 @@ COLOR:     #8E44AD</pre>
         {
           opcode: 'openEditor',
           blockType: BlockType.COMMAND,
-          text: 'open multi block editor GUI',
+          text: 'Open editor',
         },
         {
           opcode: 'registerFieldAdvanced',
