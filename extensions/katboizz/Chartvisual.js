@@ -1,7 +1,8 @@
 // Name: Chart Visual
 // ID: chartvisual
 // Description: Visualize data in charts and graphs like Excel.
-// By: katboizz
+// By: katboizz <https://scratch.mit.edu/users/katboizz/>
+// License: MIT
 (function (Scratch) {
     'use strict';
 
