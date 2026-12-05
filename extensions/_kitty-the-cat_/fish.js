@@ -1,5 +1,5 @@
 // Name: fish
-// ID: twaquarium
+// ID: fish
 // Description: Aquarium Extension for TurboWarp
 // By: _Kitty-the-cat_ <https://scratch.mit.edu/users/_kitty-the-cat_/>
 // License: MIT
@@ -10,7 +10,7 @@
         throw new Error("TurboWrap Aquarium requires unsandboxed mode!");
     }
 
-    const EXTENSION_ID = "twaquarium";
+    const EXTENSION_ID = "fish";
 
     class TurboWrapAquarium {
         constructor() {
