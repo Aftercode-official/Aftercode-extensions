@@ -1,7 +1,7 @@
-// Name: DANV Collaborative Workspace
+// Name: Collab realtime
 // ID: liveblockscollab
 // Description: Nền tảng làm việc nhóm và cộng tác theo thời gian thực dành cho dự án.
-// By: StudioDANV <https://turboshare.org.uk/users/StudioDANV>
+// By: katboizz <https://scratch.mit.edu/users/katboizz/>
 // License: MIT
 
 (async function(Scratch) {
