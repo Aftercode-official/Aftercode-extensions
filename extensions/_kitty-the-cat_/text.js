@@ -1,6 +1,6 @@
 // Name: TextVision 0.4
 // Description: Live Drawable Capture Edition
-// By: _kitty_the_cat
+// By: _kitty_the_cat <https://scratch.mit.edu/users/_kitty-the-cat_/
 
 
 (function (Scratch) {
