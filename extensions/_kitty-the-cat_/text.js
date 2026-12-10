@@ -1,20 +1,7 @@
+// Name: TextVision 0.4
+// Description: Live Drawable Capture Edition
+// By: _kitty_the_cat
 
-/*
- * TextVision 0.4
- * Live Drawable Capture Edition
- *
- * Features:
- * - Live stage capture
- * - Per-drawable compositing
- * - RGB ASCII rendering
- * - Adjustable ASCII size
- * - Custom character ramp
- * - Reset settings
- * - Reduced default processing load
- *
- * No VM source modifications.
- * No sprite visibility flicker.
- */
 
 (function (Scratch) {
     'use strict';
