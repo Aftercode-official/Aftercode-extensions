@@ -1,7 +1,8 @@
-// Name: Text Vision 0.4
+
+// Name: Text Vision 0.5
 // ID: textvision
-// Description: Live Drawable Capture Edition
-// By: _kitty_the_cat <https://scratch.mit.edu/users/_kitty-the-cat_/
+// Description: Live ASCII Stage Renderer
+// By: _kitty_the_cat <https://scratch.mit.edu/users/_kitty_the_cat_/>
 // License: MIT
 
 (function (Scratch) {
@@ -36,24 +37,15 @@
 
     const DEFAULTS = {
         COLUMNS: 70,
-
         CHARACTERS: '@#W$987654321*+=-:. ',
-
         COLOR: true,
-
         FONT: 'monospace',
-
         BACKGROUND: '#000000',
-
         FPS: 15,
-
-        STAGE_WIDTH: 480,
-
-        STAGE_HEIGHT: 360,
-
         MIN_COLUMNS: 20,
-
-        MAX_COLUMNS: 180
+        MAX_COLUMNS: 180,
+        STAGE_WIDTH: 480,
+        STAGE_HEIGHT: 360
     };
 
     const CONFIG = {
@@ -62,10 +54,27 @@
         COLOR: DEFAULTS.COLOR,
         FONT: DEFAULTS.FONT,
         BACKGROUND: DEFAULTS.BACKGROUND,
-        FPS: DEFAULTS.FPS,
-        STAGE_WIDTH: DEFAULTS.STAGE_WIDTH,
-        STAGE_HEIGHT: DEFAULTS.STAGE_HEIGHT
+        FPS: DEFAULTS.FPS
     };
+
+    // ==================================================
+    // RENDERER REFRESH
+    // ==================================================
+
+    function forceRendererUpdate() {
+        try {
+            renderer.dirty = true;
+
+            if (typeof renderer.draw === 'function') {
+                renderer.draw();
+            }
+        } catch (error) {
+            console.warn(
+                '[TextVision] Renderer refresh failed:',
+                error
+            );
+        }
+    }
 
     // ==================================================
     // STAGE COMPOSITOR
@@ -97,7 +106,7 @@
             }
         }
 
-        capture(excludedDrawableId) {
+        capture() {
             const glCanvas = renderer.canvas;
 
             if (!glCanvas) {
@@ -106,12 +115,12 @@
 
             const rect = glCanvas.getBoundingClientRect();
 
-            const width = Math.max(1, Math.round(rect.width));
-            const height = Math.max(1, Math.round(rect.height));
-
             if (!rect.width || !rect.height) {
                 throw new Error('Invalid stage dimensions.');
             }
+
+            const width = Math.max(1, Math.round(rect.width));
+            const height = Math.max(1, Math.round(rect.height));
 
             this.resize(width, height);
 
@@ -121,20 +130,19 @@
 
             const drawList = renderer._drawList;
 
-            if (!Array.isArray(drawList)) {
+            if (
+                !drawList ||
+                typeof drawList[Symbol.iterator] !== 'function'
+            ) {
                 throw new Error('Renderer draw list unavailable.');
             }
 
             const scaleX = width / rect.width;
             const scaleY = height / rect.height;
 
-            const drawableIds = drawList.slice();
+            const drawableIds = Array.from(drawList);
 
             for (const drawableId of drawableIds) {
-                if (drawableId === excludedDrawableId) {
-                    continue;
-                }
-
                 const drawable = renderer._allDrawables[drawableId];
 
                 if (!drawable) {
@@ -176,11 +184,7 @@
                     this.tempCanvas.height = imageData.height;
                 }
 
-                this.tempContext.putImageData(
-                    imageData,
-                    0,
-                    0
-                );
+                this.tempContext.putImageData(imageData, 0, 0);
 
                 ctx.drawImage(
                     this.tempCanvas,
@@ -222,7 +226,6 @@
 
             const columns = CONFIG.COLUMNS;
 
-            // Approximate monospace character aspect ratio.
             const cellWidth = width / columns;
             const cellHeight = cellWidth / 0.6;
 
@@ -277,11 +280,14 @@
             );
 
             ctx.font = `${cellHeight}px ${CONFIG.FONT}`;
-
             ctx.textBaseline = 'top';
             ctx.textAlign = 'left';
 
-            const ramp = CONFIG.CHARACTERS;
+            const ramp = Array.from(CONFIG.CHARACTERS);
+
+            if (ramp.length < 2) {
+                throw new Error('Character ramp is too short.');
+            }
 
             // Convert pixels to characters.
             for (let y = 0; y < rows; y++) {
@@ -324,6 +330,7 @@
 
                     const character = ramp[charIndex];
 
+                    // Skip spaces instead of drawing them.
                     if (character === ' ') {
                         continue;
                     }
@@ -350,105 +357,110 @@
 
     class TextVisionDisplay {
         constructor() {
-            this.drawableId = null;
-            this.skinId = null;
+            this.canvas = null;
+            this.context = null;
             this.active = false;
         }
 
-        getResolution(canvas) {
-            return canvas.width / CONFIG.STAGE_WIDTH;
-        }
-
-        getRotationCenter(canvas, resolution) {
-            return [
-                canvas.width / (2 * resolution),
-                canvas.height / (2 * resolution)
-            ];
-        }
-
-        create(canvas) {
+        create() {
             if (this.active) {
-                this.destroy();
-            }
-
-            const required = [
-                'createBitmapSkin',
-                'createDrawable',
-                'updateDrawableSkinId',
-                'updateDrawableProperties',
-                'destroyDrawable',
-                'destroySkin'
-            ];
-
-            for (const name of required) {
-                if (typeof renderer[name] !== 'function') {
-                    throw new Error(
-                        `Missing renderer method: ${name}`
-                    );
-                }
-            }
-
-            const resolution = this.getResolution(canvas);
-
-            const rotationCenter = this.getRotationCenter(
-                canvas,
-                resolution
-            );
-
-            this.skinId = renderer.createBitmapSkin(
-                canvas,
-                resolution,
-                rotationCenter
-            );
-
-            this.drawableId = renderer.createDrawable('sprite');
-
-            renderer.updateDrawableSkinId(
-                this.drawableId,
-                this.skinId
-            );
-
-            renderer.updateDrawableProperties(
-                this.drawableId,
-                {
-                    position: [0, 0],
-                    scale: [100, 100],
-                    visible: true
-                }
-            );
-
-            this.active = true;
-
-            renderer.draw();
-        }
-
-        update(canvas) {
-            if (!this.active || this.skinId === null) {
-                this.create(canvas);
                 return;
             }
 
-            if (typeof renderer.updateBitmapSkin !== 'function') {
-                throw new Error(
-                    'Renderer updateBitmapSkin unavailable.'
-                );
+            const canvas = document.createElement('canvas');
+
+            canvas.width = 1;
+            canvas.height = 1;
+
+            const context = canvas.getContext('2d', {
+                alpha: false
+            });
+
+            if (!context) {
+                throw new Error('Could not create display context.');
             }
 
-            const resolution = this.getResolution(canvas);
+            // Overlay does not intercept mouse interaction.
+            canvas.style.position = 'fixed';
+            canvas.style.display = 'block';
+            canvas.style.pointerEvents = 'none';
+            canvas.style.userSelect = 'none';
+            canvas.style.webkitUserSelect = 'none';
+            canvas.style.margin = '0';
+            canvas.style.padding = '0';
+            canvas.style.border = '0';
+            canvas.style.zIndex = '9999';
+            canvas.style.overflow = 'hidden';
 
-            const rotationCenter = this.getRotationCenter(
-                canvas,
-                resolution
+            canvas.setAttribute('aria-hidden', 'true');
+
+            document.body.appendChild(canvas);
+
+            this.canvas = canvas;
+            this.context = context;
+            this.active = true;
+
+            this.updatePosition();
+
+            console.log('[TextVision] Display created.');
+        }
+
+        updatePosition() {
+            if (!this.active || !this.canvas) {
+                return;
+            }
+
+            const glCanvas = renderer.canvas;
+
+            if (!glCanvas) {
+                return;
+            }
+
+            const rect = glCanvas.getBoundingClientRect();
+
+            if (!rect.width || !rect.height) {
+                this.canvas.style.display = 'none';
+                return;
+            }
+
+            this.canvas.style.display = 'block';
+
+            this.canvas.style.left = `${rect.left}px`;
+            this.canvas.style.top = `${rect.top}px`;
+
+            this.canvas.style.width = `${rect.width}px`;
+            this.canvas.style.height = `${rect.height}px`;
+        }
+
+        update(source) {
+            if (!this.active) {
+                this.create();
+            }
+
+            if (!this.canvas || !this.context) {
+                return;
+            }
+
+            const width = source.width;
+            const height = source.height;
+
+            if (
+                this.canvas.width !== width ||
+                this.canvas.height !== height
+            ) {
+                this.canvas.width = width;
+                this.canvas.height = height;
+            }
+
+            this.updatePosition();
+
+            this.context.drawImage(
+                source,
+                0,
+                0,
+                width,
+                height
             );
-
-            renderer.updateBitmapSkin(
-                this.skinId,
-                canvas,
-                resolution,
-                rotationCenter
-            );
-
-            renderer.draw();
         }
 
         destroy() {
@@ -456,29 +468,17 @@
                 return;
             }
 
-            try {
-                renderer.destroyDrawable(this.drawableId);
-            } catch (error) {
-                console.warn(
-                    '[TextVision] Drawable cleanup:',
-                    error
-                );
+            if (this.canvas) {
+                this.canvas.remove();
             }
 
-            try {
-                renderer.destroySkin(this.skinId);
-            } catch (error) {
-                console.warn(
-                    '[TextVision] Skin cleanup:',
-                    error
-                );
-            }
-
-            this.drawableId = null;
-            this.skinId = null;
+            this.canvas = null;
+            this.context = null;
             this.active = false;
 
-            renderer.draw();
+            forceRendererUpdate();
+
+            console.log('[TextVision] Display destroyed.');
         }
     }
 
@@ -513,6 +513,8 @@
 
             this.generation++;
             this.lastFrameTime = 0;
+
+            this.display.create();
 
             console.log('[TextVision] Live mode enabled.');
 
@@ -566,9 +568,7 @@
         }
 
         update() {
-            const source = this.compositor.capture(
-                this.display.drawableId
-            );
+            const source = this.compositor.capture();
 
             const output = this.converter.convert(source);
 
@@ -603,12 +603,11 @@
                 characters = DEFAULTS.CHARACTERS;
             }
 
-            // Avoid an excessively large character ramp.
             characters = Array.from(characters)
                 .slice(0, 100)
                 .join('');
 
-            if (characters.length < 2) {
+            if (Array.from(characters).length < 2) {
                 characters = DEFAULTS.CHARACTERS;
             }
 
@@ -804,6 +803,6 @@
         new TextVisionExtension()
     );
 
-    console.log('[TextVision] Version 0.4 loaded.');
+    console.log('[TextVision] Version 0.5 loaded.');
 
 })(Scratch);
