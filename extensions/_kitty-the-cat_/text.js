@@ -1,4 +1,3 @@
-
 // Name: Text Vision 0.5
 // ID: textvision
 // Description: Live ASCII Stage Renderer
@@ -23,9 +22,7 @@
         throw new Error('[TextVision] Renderer unavailable.');
     }
 
-    if (
-        typeof renderer.extractDrawableScreenSpace !== 'function'
-    ) {
+    if (typeof renderer.extractDrawableScreenSpace !== 'function') {
         throw new Error(
             '[TextVision] extractDrawableScreenSpace unavailable.'
         );
@@ -43,9 +40,7 @@
         BACKGROUND: '#000000',
         FPS: 15,
         MIN_COLUMNS: 20,
-        MAX_COLUMNS: 180,
-        STAGE_WIDTH: 480,
-        STAGE_HEIGHT: 360
+        MAX_COLUMNS: 180
     };
 
     const CONFIG = {
@@ -262,7 +257,7 @@
                 rows
             ).data;
 
-            // Output canvas.
+            // Prepare output.
             this.outputCanvas.width = width;
             this.outputCanvas.height = height;
 
@@ -270,6 +265,7 @@
 
             ctx.clearRect(0, 0, width, height);
 
+            // Background color.
             ctx.fillStyle = CONFIG.BACKGROUND;
 
             ctx.fillRect(
@@ -289,7 +285,7 @@
                 throw new Error('Character ramp is too short.');
             }
 
-            // Convert pixels to characters.
+            // Convert pixels into ASCII characters.
             for (let y = 0; y < rows; y++) {
                 for (let x = 0; x < columns; x++) {
                     const index = (y * columns + x) * 4;
@@ -330,7 +326,7 @@
 
                     const character = ramp[charIndex];
 
-                    // Skip spaces instead of drawing them.
+                    // Do not draw spaces.
                     if (character === ' ') {
                         continue;
                     }
@@ -377,7 +373,9 @@
             });
 
             if (!context) {
-                throw new Error('Could not create display context.');
+                throw new Error(
+                    'Could not create display context.'
+                );
             }
 
             // Overlay does not intercept mouse interaction.
@@ -575,6 +573,7 @@
             this.display.update(output);
         }
 
+        // Set ASCII columns.
         setColumns(value) {
             let columns = Number(value);
 
@@ -596,6 +595,7 @@
             );
         }
 
+        // Set ASCII characters.
         setCharacters(value) {
             let characters = String(value ?? '');
 
@@ -619,9 +619,25 @@
             );
         }
 
+        // Set background color.
+        setBackground(value) {
+            const color = String(
+                value || DEFAULTS.BACKGROUND
+            ).trim();
+
+            CONFIG.BACKGROUND = color;
+
+            console.log(
+                '[TextVision] Background color:',
+                color
+            );
+        }
+
+        // Reset settings.
         resetSettings() {
             CONFIG.COLUMNS = DEFAULTS.COLUMNS;
             CONFIG.CHARACTERS = DEFAULTS.CHARACTERS;
+            CONFIG.BACKGROUND = DEFAULTS.BACKGROUND;
 
             console.log('[TextVision] Settings reset.');
         }
@@ -736,6 +752,18 @@
                     },
 
                     {
+                        opcode: 'setBackground',
+                        blockType: Scratch.BlockType.COMMAND,
+                        text: 'đặt màu nền TextVision thành [COLOR]',
+                        arguments: {
+                            COLOR: {
+                                type: Scratch.ArgumentType.COLOR,
+                                defaultValue: DEFAULTS.BACKGROUND
+                            }
+                        }
+                    },
+
+                    {
                         opcode: 'resetSettings',
                         blockType: Scratch.BlockType.COMMAND,
                         text: 'khôi phục cài đặt TextVision'
@@ -780,6 +808,10 @@
 
         setCharacters(args) {
             controller.setCharacters(args.CHARS);
+        }
+
+        setBackground(args) {
+            controller.setBackground(args.COLOR);
         }
 
         resetSettings() {
