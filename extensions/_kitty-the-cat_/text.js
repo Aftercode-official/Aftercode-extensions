@@ -1,4 +1,5 @@
 // Name: Text Vision 0.4
+// ID: textvision
 // Description: Live Drawable Capture Edition
 // By: _kitty_the_cat <https://scratch.mit.edu/users/_kitty-the-cat_/
 // License: MIT
