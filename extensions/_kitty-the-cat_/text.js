@@ -1,7 +1,7 @@
 // Name: Text Vision 0.5
 // ID: textvision
 // Description: Live ASCII Stage Renderer
-// By: _kitty_the_cat <https://scratch.mit.edu/users/_kitty_the_cat_/>
+// By: _kitty_the_cat <https://scratch.mit.edu/users/_kitty-the-cat_/>
 // License: MIT
 
 (function (Scratch) {
