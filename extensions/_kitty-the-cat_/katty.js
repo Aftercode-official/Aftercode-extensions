@@ -1,3 +1,8 @@
+// Name: Katty
+// ID: katty
+// Description: Katty cat (pass:kittymeow16091)
+// By: _Kitty-the-cat_ <https://scratch.mit.edu/users/_kitty-the-cat_/>
+// License: MIT
 (function (Scratch) {
   "use strict";
 
