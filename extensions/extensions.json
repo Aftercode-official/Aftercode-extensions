@@ -1,5 +1,7 @@
 [
   // This file supports comments
+  "_kitty-the-cat_/katty",
+  "_kitty-the-cat_/fish",
   "_kitty-the-cat_/text",
   "katboizz/Chartvisual",
   "cunken/Geometry-Size",
@@ -20,7 +22,5 @@
   "_kitty-the-cat_/Web-Screen",
   "DANV/collab-ext",
   "cunken/cunken-ext",
-  "DANV/CloudDB",
-  "_kitty-the-cat_/fish",
-  "_kitty-the-cat_/katty"
+  "DANV/CloudDB"
 ]
