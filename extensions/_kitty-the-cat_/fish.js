@@ -1,6 +1,6 @@
 // Name: fish
 // ID: fish
-// Description: Aquarium Extension for TurboWarp
+// Description: Aquarium Extension for aftecode
 // By: _Kitty-the-cat_ <https://scratch.mit.edu/users/_kitty-the-cat_/>
 // License: MIT
 (function (Scratch) {
