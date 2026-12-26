@@ -998,7 +998,7 @@
     try {
       await task();
     } catch (error) {
-      say("purr~ Katty gặp lỗi: " + error.message, "error");
+      say("purr~ :3 Katty gặp lỗi: " + error.message, "error");
       console.error("[Katty]", error);
     } finally {
       setBusy(false);
@@ -1015,7 +1015,7 @@
       const vm = Scratch.vm;
       const target = vm.editingTarget;
       const { ids, code } = snapshot(target);
-      const bubble = say("Prr~ Katty nghĩ đã:3");
+      const bubble = say("... Prr~ Katty nghĩ đã:3");
       try {
         const data = await withSession("/api/chat", { message, code, mode });
         conversationId = data.conversationId;
@@ -1025,7 +1025,7 @@
         try {
           compile(source, vm, target); // kiểm tra trước khi đụng vào project
         } catch (error) {
-          const status = say("Meow! Code bị rối, mình gỡ lại nhé! :3");
+          const status = say("... Meow! :3 Code bị rối, mình gỡ lại nhé!");
           const fixed = await withSession("/api/fix", {
             code: source,
             error: error.message,
@@ -1042,7 +1042,7 @@
             "details",
             {},
             el("summary", {
-              textContent: "✓ meow:3 Đã ghép vào " + target.getName(),
+              textContent: "✓ Meow! :3 Đã ghép vào " + target.getName(),
             }),
             el("pre", { textContent: source })
           )
@@ -1152,7 +1152,7 @@
       await closeSession();
       await newSession();
       log.replaceChildren();
-      say("Meo! Katty sẵn sàng phiên mới ✓");
+      say("Meow! :3 Katty sẵn sàng phiên mới ✓");
     });
   memoryButton.onclick = () =>
     run(async () => {
@@ -1160,7 +1160,7 @@
       const list = (data.memories || [])
         .map((m) => "• " + m.content)
         .join("\n");
-      say(list || "Mình chưa nhớ gì cả, prr~");
+      say(list || "× Mình chưa nhớ gì cả , prr~ :3");
     });
   say("Meow! Mình là Katty. Bạn muốn mình làm gì cho sprite đang mở? :3");
 
