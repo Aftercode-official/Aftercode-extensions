@@ -1042,7 +1042,7 @@
             "details",
             {},
             el("summary", {
-              textContent: "✓ Đã ghép vào :3" + target.getName(),
+              textContent: "✓ :3 Đã ghép vào" + target.getName(),
             }),
             el("pre", { textContent: source })
           )
