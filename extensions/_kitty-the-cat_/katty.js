@@ -1,6 +1,6 @@
 // Name: Katty
 // ID: katty
-// Description: A gray cat AI assistant that chats and builds blocks in your sprite.
+// Description: Katty - a gray cat AI that chats and builds blocks in your sprite (server pass: kittymeow16091)
 // By: _Kitty-the-cat_ <https://scratch.mit.edu/users/_kitty-the-cat_/>
 // License: MIT
 (function (Scratch) {
